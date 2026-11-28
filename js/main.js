@@ -1859,6 +1859,46 @@ function main() {
     }
   })();
 
+  // mandatory scroll-snap-type (see .stack in style.css) is what
+  // guarantees every panel-to-panel transition above always lands
+  // cleanly on a full panel, never skipped past, never left mid-scroll
+  // on a seam -- but it does that by always completing the *entire*
+  // remaining distance to the nearest snap point, which past the last
+  // panel means any scroll input at all auto-completes the rest of the
+  // way into the footer, read as the footer scrolling itself in rather
+  // than being scrolled to. Only toggling to a softer snap (see
+  // .stack--softened-end in style.css) once scrollTop has actually
+  // reached the last panel keeps that crisp landing everywhere above it
+  // untouched, while letting the tail end past it move proportionally
+  // with the actual scroll input instead. A plain scroll listener
+  // toggling one class -- not driving scrollTo()/preventDefault() by
+  // hand -- so there's no reintroducing the overshoot race that CSS
+  // scroll-snap replaced in the first place (see the comment above).
+  (function () {
+    var stackEl = document.querySelector('.stack');
+    if (!stackEl) return;
+    var panels = stackEl.querySelectorAll('.stack__panel');
+    if (!panels.length) return;
+    var lastPanel = panels[panels.length - 1];
+    var desktopMq = window.matchMedia('(min-width: 761px)');
+    var scheduled = false;
+    function update() {
+      scheduled = false;
+      if (!desktopMq.matches) { stackEl.classList.remove('stack--softened-end'); return; }
+      if (stackEl.scrollTop >= lastPanel.offsetTop) {
+        stackEl.classList.add('stack--softened-end');
+      } else {
+        stackEl.classList.remove('stack--softened-end');
+      }
+    }
+    stackEl.addEventListener('scroll', function () {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    update();
+  })();
+
   // Awards list is fetched and rendered from about-content.txt at runtime
   // instead of being hand-written here -- add a new "- Jahr | Text" (or
   // "- Jahr | Text | Link") line to that file and push, and it shows up on
