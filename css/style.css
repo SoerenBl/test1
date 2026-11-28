@@ -1257,21 +1257,17 @@ section { padding: clamp(50px, 9vh, 100px) 0; }
    growing taller on its own if the content needs more room, exactly the
    same self-sizing pattern .page-hero--photo (Service) already uses
    without issue. There's only one scroll context on the whole page,
-   same as everywhere else on the site. The remaining "About -> Awards
-   auto-completes on a scroll past the end" flourish is done in JS (see
-   the .stack IIFE in main.js) purely by nudging the *resting* scroll
-   position once a gesture has settled, never by touching native scroll
-   machinery -- so there's nothing left for a real device to get stuck
-   fighting. */
+   same as everywhere else on the site. */
 
 /* Desktop: .stack is its own scroll container (not the page), snapping
    to each panel's start and stopping there even on a fast fling
    (scroll-snap-stop: always) -- so Awards is always actually seen, never
-   skipped past in one motion. The footer lives as a plain (non-snapping)
-   third child inside .stack, not outside it as a separate page section --
-   continuing to scroll past Awards' snap point reaches it as ordinary
-   free scroll within the same single context. That one-context design
-   is deliberate, not incidental: an earlier version kept the footer
+   skipped past in one motion. The footer lives as a child inside .stack
+   too (own snap point further down), not outside it as a separate page
+   section -- continuing to scroll past Awards reaches it within that
+   same single context, never handed off to a second one. That one-
+   context design is deliberate, not incidental: an earlier version kept
+   the footer
    outside .stack, relying on the browser's scroll-chaining hand-off
    between two separate scroll contexts (.stack's internal one and the
    page's own) -- reaching the footer worked, but scrolling back *up*
@@ -1311,14 +1307,22 @@ section { padding: clamp(50px, 9vh, 100px) 0; }
 .stack__group { display: contents; }
 .stack__page-bg { display: none; }
 @media (min-width: 761px) {
-  /* Without a snap point of its own, scroll-snap-stop:always on Awards
-     (above) has nothing to advance *to* -- confirmed by testing: even a
-     large, separate, later scroll gesture stayed stuck exactly at
-     Awards' snap point instead of continuing into the footer at all.
-     Giving the footer its own snap point (aligned to the container's
-     end, since it's shorter than a full panel) is what lets a further,
-     deliberate scroll actually reach it. */
   .stack > footer { scroll-snap-align: end; }
+  /* Toggled by JS (see the .stack IIFE in main.js) once scrollTop has
+     actually reached the last panel (Awards) -- mandatory snap, left on
+     up to that point, guarantees About and Awards always land cleanly
+     full-panel (never skipped past, never left mid-scroll on a seam
+     between the two). Past that point it softens to proximity, which
+     only pulls the rest of the way into the footer's own snap point
+     once a scroll already lands close to it on its own, rather than
+     completing the *entire* remaining distance the instant any scroll
+     input nudges past Awards' start -- that unconditional, from-
+     anywhere completion was the "auto-scrolls onto the footer" effect
+     asked to be removed, without losing the footer's own snap point
+     entirely (confirmed by testing: removing it outright, under every
+     snap-type/stop combination tried, left scrolling stuck well short
+     of the footer, unable to reach it at all). */
+  .stack.stack--softened-end { scroll-snap-type: y proximity; }
 }
 .stack__panel {
   position: relative;
