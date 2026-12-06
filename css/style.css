@@ -775,15 +775,19 @@ body.is-menu-open .project-hero__overlay {
 .hero-tile__actions { display: flex; gap: 28px; flex-wrap: wrap; }
 
 /* ---------- Hero carousel ---------- */
-/* Slide 1 (.hero-tile with no extra picture wrapper) is the original
+/* Slide 1 (.hero-tile with data-photo="hero", no fallback) is the original
    static brand hero, unchanged in content -- kept as the plain, non-
    absolutely-positioned .hero-tile everywhere else .hero-tile is used
    (project/category pages never enter .hero-carousel), only overridden
    to stack here. Slides 2-5 reuse the same .hero-tile/.hero-tile__scrim/
    .hero-tile__content/.hero-tile__actions classes so they get identical
-   photo-cover, scrim and typography treatment for free; their photo sits
-   in a <picture> (responsive mobile/desktop source) instead of the bare
-   data-photo <img> slide 1 uses. */
+   photo-cover and scrim treatment for free; their photo goes through the
+   same data-photo/mobil/ resolution as every other photo slot on the site
+   (data-photo="kategorien/.../hero", data-photo-fallback="kategorien/.../N"
+   -- see resolveStaticPhotos in main.js), not a hardcoded <picture>, so
+   each project's hero image can be managed by hand the same way its cover
+   photo already is. */
+.hero-carousel .hero-tile > img[data-photo-fallback] { object-position: center; }
 .hero-carousel {
   position: relative;
   height: 100vh;
@@ -828,8 +832,6 @@ body.is-menu-open .project-hero__overlay {
     transition: opacity 0.6s ease;
   }
 }
-.hero-tile > picture { position: absolute; inset: 0; display: block; }
-.hero-tile > picture > img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
 .hero-carousel__dots {
   position: absolute;
   left: 0; right: 0;
@@ -1031,8 +1033,11 @@ section { padding: clamp(50px, 9vh, 100px) 0; }
 /* Anchored to the top of the source photo, not the centred default --
    centring crops evenly off both top and bottom on a photo much taller
    than this box, which can push a subject's head (near the top of the
-   source) out of frame. */
-.hero-tile > img { object-position: top; }
+   source) out of frame. Slide 1 only (the original static brand hero,
+   data-photo="hero", no data-photo-fallback) -- the 4 showcase-project
+   carousel slides all carry data-photo-fallback and get object-position:
+   center instead, see the Hero carousel section below. */
+.hero-tile > img:not([data-photo-fallback]) { object-position: top; }
 
 /* Homepage category tiles: hover reveals one colour per category */
 #categories .tile:nth-of-type(1) { --tile-hover: var(--cat-1); }
