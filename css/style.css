@@ -822,6 +822,14 @@ body.is-menu-open .project-hero__overlay {
      animation only ever runs once, 100% -> 0%, instead of also animating
      the initial 0 -> 100% jump and immediately reversing mid-flight. */
 }
+/* prev()/a dot-jump going backward adds this alongside .is-entering so the
+   incoming slide starts off to the LEFT instead -- same no-transition snap
+   as the plain .is-entering rule above, just mirrored. Must stay declared
+   before .is-entering.is-entered below so that rule's translateX(0) wins
+   once both are present together (equal specificity, source order decides). */
+.hero-carousel .hero-tile.hero-carousel__slide.is-entering.is-entering--reverse {
+  transform: translateX(-100%);
+}
 .hero-carousel .hero-tile.hero-carousel__slide.is-entering.is-entered {
   transform: translateX(0);
   transition: transform 0.7s cubic-bezier(.4,0,.2,1);
