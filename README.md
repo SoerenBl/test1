@@ -11,6 +11,7 @@ hero.jpg                                              → Hero-Foto der Startsei
 
 kategorien/furniture-lighting/cover.jpg                          → Kachel-Foto dieser Kategorie auf der Startseite (+ Hintergrund der Kategorieseite)
 kategorien/furniture-lighting/c-shape-nightstand-de-2018/1.jpg, 2.jpg, ...   → Fotos dieses Projekts
+kategorien/furniture-lighting/c-shape-nightstand-de-2018/hero.jpg            → Foto dieses Projekts im automatisch durchlaufenden Hero-Carousel auf der Startseite (nur bei den paar ausgewählten Startseiten-Projekten)
 
 about/about.jpg, about/awards.jpg                     → Hintergrundfotos der About- bzw. Auszeichnungen-Kachel (Desktop; mobil nur about/about.jpg, siehe unten)
 services/cover.jpg                                    → Hintergrundfoto der Service-Seite
@@ -23,6 +24,8 @@ Alle sechs Kategorie-Ordner liegen zusammen in `kategorien/` (`kategorien/mobili
 **Projektordner** (`1.jpg`, `2.jpg`, …): komplett dynamisch. Wie viele nummerierte Fotos dort liegen, so viele Kacheln entstehen automatisch auf der Projektseite (max. 24). `1.jpg` ist gleichzeitig das große Hero-Foto oben auf der Projektseite. Lücken in der Nummerierung werden übersprungen. Liegt noch kein Foto vor, zeigt die Seite einen Platzhalter ("Fotos folgen in Kürze").
 
 **`cover.jpg`** (pro Kategorie), **`hero.jpg`**, **`about/about.jpg`**, **`about/awards.jpg`**, **`services/cover.jpg`**, **`contact/cover.jpg`**, **`impressum/cover.jpg`** und **`datenschutz/cover.jpg`** sind je ein festes einzelnes Hintergrundfoto. Fehlt eines davon, zeigt die jeweilige Kachel einen einfachen grauen Platzhalter statt eines Fotos (bei Impressum/Datenschutz: bleibt einfach weiß) — kein Fehler, einfach noch nicht befüllt.
+
+**Projekt-`hero.jpg`:** nur bei den vier Projekten, die auf der Startseite im Hero-Carousel durchlaufen (aktuell Legno Veloce, BMW K100 Aero, Cerachron, HIFI-Highboard). Fehlt diese Datei, zeigt der Slide stattdessen automatisch das zuerst für ihn ausgewählte nummerierte Projektfoto — nichts bricht, wenn sie (noch) nicht da ist. Dieses Foto ist bewusst von der normalen Foto-Nummerierung (`1.jpg`, `2.jpg`, …) getrennt, damit ein Umsortieren der Projektgalerie später nicht versehentlich auch das Hero-Carousel-Bild ändert.
 
 **Foto ändern/hinzufügen:** Datei am passenden Ort ablegen bzw. ersetzen, mit GitHub Desktop committen und pushen. Die Seite zeigt sie automatisch, kein Code muss angepasst werden.
 
@@ -38,10 +41,12 @@ Dafür gibt es den Ordner `mobil/` im Hauptverzeichnis — er spiegelt exakt den
 
 ```
 mobil/hero.jpg                                         → mobile Version von hero.jpg
-mobil/kategorien/mobility/cover.jpg                     → mobile Version von kategorien/mobility/cover.jpg
+mobil/kategorien/mobility/cover.jpg                     → mobile Version von kategorien/mobility/cover.jpg (Kategorie-Kachel auf der Startseite + Kategorieseite)
 mobil/services/cover.jpg                                → mobile Version von services/cover.jpg
-mobil/contact/cover.jpg                                 → mobile Version von contact/cover.jpg
+mobil/contact/cover.jpg                                  → mobile Version von contact/cover.jpg
 mobil/kategorien/mobility/bmw-k100-aero-de-2024/1.jpg   → mobile Version des Projekt-Hero-Fotos dieses Projekts
+mobil/kategorien/mobility/bmw-k100-aero-de-2024/cover.jpg → mobile Version nur der Kachel dieses einen Projekts, innerhalb der Kategorie-Übersicht (nicht zu verwechseln mit der Kategorie-Kachel selbst, kategorien/mobility/cover.jpg)
+mobil/kategorien/mobility/bmw-k100-aero-de-2024/hero.jpg  → mobile Version des Hero-Carousel-Fotos dieses Projekts auf der Startseite
 ```
 
 **Sonderfall About/Auszeichnungen:** Auf dem Handy teilen sich beide Abschnitte (About + Auszeichnungen) ein einziges, durchgängiges Hintergrundfoto, ganz ohne Desktop-Gegenstück: `mobil/about/cover.jpg`. `about/about.jpg`/`about/awards.jpg` (die zwei festen Desktop-Fotos oben in der Liste) werden auf dem Handy nicht benutzt — nur noch am Desktop, wo beide Seiten weiterhin als zwei getrennte Vollbild-Panels funktionieren.
