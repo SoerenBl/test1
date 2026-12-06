@@ -432,6 +432,117 @@ function main() {
   }
   resolveStaticPhotos();
 
+  // --- Homepage hero carousel --- slide 1 is the static brand hero
+  // (untouched, data-photo="hero"), slides 2-5 are fixed showcase
+  // projects. Auto-advances, pauses on hover/touch, keyboard- and
+  // swipe-operable, crossfades instead of sliding in from the right
+  // under prefers-reduced-motion.
+  (function () {
+    var root = document.getElementById('heroCarousel');
+    if (!root) return;
+    var slides = Array.prototype.slice.call(root.querySelectorAll(':scope > .hero-carousel__slide'));
+    var dots = Array.prototype.slice.call(root.querySelectorAll('.hero-carousel__dot'));
+    if (slides.length < 2) return;
+    var current = 0;
+    var AUTOPLAY_MS = 5500;
+    var TRANSITION_MS = 700;
+    var timer = null;
+    var reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function setSlideA11y(slide, active) {
+      slide.classList.toggle('is-active', active);
+      if (active) {
+        slide.removeAttribute('aria-hidden');
+      } else {
+        slide.setAttribute('aria-hidden', 'true');
+      }
+      slide.querySelectorAll('a, button').forEach(function (el) {
+        if (active) el.removeAttribute('tabindex');
+        else el.setAttribute('tabindex', '-1');
+      });
+    }
+
+    function setDot(index) {
+      dots.forEach(function (dot, i) {
+        var isCurrent = i === index;
+        dot.classList.toggle('is-active', isCurrent);
+        dot.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+    }
+
+    function goTo(index) {
+      if (index === current) return;
+      var prevSlide = slides[current];
+      var nextSlide = slides[index];
+
+      if (reduceMotionMq.matches) {
+        setSlideA11y(prevSlide, false);
+        setSlideA11y(nextSlide, true);
+      } else {
+        nextSlide.classList.add('is-entering');
+        nextSlide.removeAttribute('aria-hidden');
+        nextSlide.querySelectorAll('a, button').forEach(function (el) { el.removeAttribute('tabindex'); });
+        // Force reflow so the translateX(100%) starting position in
+        // .is-entering is committed before .is-entered flips the
+        // transition target to translateX(0) — without this the browser
+        // can coalesce both class changes into one paint and skip the
+        // animation entirely.
+        void nextSlide.offsetWidth;
+        nextSlide.classList.add('is-entered');
+        window.setTimeout(function () {
+          setSlideA11y(prevSlide, false);
+          nextSlide.classList.remove('is-entering', 'is-entered');
+          setSlideA11y(nextSlide, true);
+        }, TRANSITION_MS);
+      }
+      setDot(index);
+      current = index;
+    }
+
+    function next() { goTo((current + 1) % slides.length); }
+    function prev() { goTo((current - 1 + slides.length) % slides.length); }
+
+    function startAutoplay() {
+      stopAutoplay();
+      timer = window.setInterval(next, AUTOPLAY_MS);
+    }
+    function stopAutoplay() {
+      if (timer) { window.clearInterval(timer); timer = null; }
+    }
+
+    dots.forEach(function (dot, i) {
+      dot.addEventListener('click', function () { goTo(i); startAutoplay(); });
+    });
+
+    root.addEventListener('mouseenter', stopAutoplay);
+    root.addEventListener('mouseleave', startAutoplay);
+    root.addEventListener('focusin', stopAutoplay);
+    root.addEventListener('focusout', startAutoplay);
+
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next(); startAutoplay(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); startAutoplay(); }
+    });
+
+    var touchStartX = null;
+    root.addEventListener('touchstart', function (e) {
+      touchStartX = e.touches[0].clientX;
+      stopAutoplay();
+    }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      if (touchStartX !== null) {
+        var deltaX = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(deltaX) > 40) {
+          if (deltaX < 0) next(); else prev();
+        }
+        touchStartX = null;
+      }
+      startAutoplay();
+    });
+
+    startAutoplay();
+  })();
+
   // --- Mobile: nav text colour follows whether this page's own hero
   // photo actually loaded --- Service/About/Awards/Contact/Impressum/
   // Datenschutz can each optionally show a background photo behind their
