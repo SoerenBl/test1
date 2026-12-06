@@ -668,7 +668,6 @@ body.is-menu-open .project-hero__overlay {
   padding-top: 20px;
   border-top: 1px solid rgba(250,248,245,0.2);
   display: flex;
-  justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 14px;
@@ -677,17 +676,7 @@ body.is-menu-open .project-hero__overlay {
 .menu-panel__social a:hover { color: var(--color-panel-hover); }
 @media (max-width: 760px), (max-height: 600px) and (orientation: landscape) {
   /* Slightly narrower panel on mobile (asked for), and the four social/
-     legal links centred on their own row rather than left-flush with a
-     big gap on the right. That flush-left result wasn't a sizing issue
-     -- .menu-panel__foot's justify-content:space-between only has two
-     items (the footer text, then .menu-panel__social as a whole); once
-     the panel's narrow enough that they wrap onto separate lines,
-     space-between has nothing left to split on .menu-panel__social's own
-     now-solo line, so it just sits at the line's start. Forcing it onto
-     its own full-width row here and centring *within* that row (it's
-     already its own flex container) is what actually balances the
-     space either side of it, rather than a panel-width tweak alone
-     fixing an alignment rule it was never actually about. */
+     legal links centred rather than left-flush. */
   .menu-panel { width: min(380px, 84vw); }
   /* gap trimmed down too -- at the old 16px, the four links' combined
      natural width (295px) slightly exceeded even the *un-narrowed*
@@ -760,14 +749,14 @@ body.is-menu-open .project-hero__overlay {
   will-change: transform;
 }
 .hero-tile__content .eyebrow { color: #fff; opacity: 0.85; }
-.hero-tile__content h1 { color: #fff; font-size: clamp(2.4rem, 7vw, 5.2rem); margin-bottom: 0.2em; }
+.hero-tile__content h1, .hero-tile__content h2 { color: #fff; font-size: clamp(2.4rem, 7vw, 5.2rem); margin-bottom: 0.2em; }
 .hero-tile__content p { color: rgba(250,248,245,0.85); max-width: 46ch; margin-bottom: 1.3em; }
 @media (max-width: 760px) {
   /* .display's 0.86 line-height is tuned for a single line — at this
      width the headline reliably wraps to two, and the lines nearly
      touch with no gap (same issue already fixed for the other big
      titles above). */
-  .hero-tile__content h1 { line-height: 1.05; }
+  .hero-tile__content h1, .hero-tile__content h2 { line-height: 1.05; }
 }
 /* Phone in landscape: .hero-tile is still 100dvh, but that's now a short
    dimension (~375-430px) rather than a tall one -- the content block
@@ -779,11 +768,81 @@ body.is-menu-open .project-hero__overlay {
 @media (orientation: landscape) and (max-height: 600px) {
   .hero-tile__content { padding: 12px var(--gutter); }
   .hero-tile__content .eyebrow { display: none; }
-  .hero-tile__content h1 { font-size: clamp(1.3rem, 4.5vw, 2.1rem); line-height: 1.05; margin-bottom: 0.15em; }
+  .hero-tile__content h1, .hero-tile__content h2 { font-size: clamp(1.3rem, 4.5vw, 2.1rem); line-height: 1.05; margin-bottom: 0.15em; }
   .hero-tile__content p { display: none; }
   .hero-tile__actions { gap: 16px; }
 }
 .hero-tile__actions { display: flex; gap: 28px; flex-wrap: wrap; }
+
+/* ---------- Hero carousel ---------- */
+/* Slide 1 (.hero-tile with no extra picture wrapper) is the original
+   static brand hero, unchanged in content -- kept as the plain, non-
+   absolutely-positioned .hero-tile everywhere else .hero-tile is used
+   (project/category pages never enter .hero-carousel), only overridden
+   to stack here. Slides 2-5 reuse the same .hero-tile/.hero-tile__scrim/
+   .hero-tile__content/.hero-tile__actions classes so they get identical
+   photo-cover, scrim and typography treatment for free; their photo sits
+   in a <picture> (responsive mobile/desktop source) instead of the bare
+   data-photo <img> slide 1 uses. */
+.hero-carousel {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.hero-carousel .hero-tile.hero-carousel__slide {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+.hero-carousel .hero-tile.hero-carousel__slide.is-active {
+  opacity: 1;
+  z-index: 2;
+  pointer-events: auto;
+}
+.hero-carousel .hero-tile.hero-carousel__slide.is-entering {
+  opacity: 1;
+  z-index: 3;
+  pointer-events: auto;
+  transform: translateX(100%);
+  transition: transform 0.7s cubic-bezier(.4,0,.2,1);
+}
+.hero-carousel .hero-tile.hero-carousel__slide.is-entering.is-entered {
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-carousel .hero-tile.hero-carousel__slide.is-entering {
+    transform: none;
+    transition: opacity 0.6s ease;
+  }
+}
+.hero-tile > picture { position: absolute; inset: 0; display: block; }
+.hero-tile > picture > img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.hero-carousel__dots {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: clamp(16px, 3vw, 28px);
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.hero-carousel__dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.6);
+  background: rgba(255,255,255,0.25);
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.hero-carousel__dot.is-active { background: #fff; transform: scale(1.2); }
+.hero-carousel__dot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hero-carousel:focus-visible { outline: none; }
 
 /* ---------- Sections ---------- */
 
