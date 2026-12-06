@@ -1,19 +1,19 @@
 --- DEUTSCH ---
 Titel: Service
-Untertitel: Entwurf, Konstruktion und Umsetzung – ein Ansatz.
+Untertitel: Entwurf, Konstruktion und Umsetzung - ein Ansatz.
 Abschnitt1Titel: Produktdesign
-Abschnitt1Text: Entwurf und Konstruktion für Produkte und Objekte – über alle Kategorien hinweg. Von der Skizze über technische Zeichnungen bis zur fertigen 3D-Datei. Modelle und Prototypen nach Absprache, zum Beispiel im 3D-Druck.
+Abschnitt1Text: Entwurf und Konstruktion für Produkte und Objekte - über alle Kategorien hinweg. Von der Skizze über technische Zeichnungen bis zur fertigen 3D-Datei. Modelle und Prototypen nach Absprache, zum Beispiel im 3D-Druck.
 Abschnitt2Titel: Möbeldesign
-Abschnitt2Text: Entwurf einzelner Möbelstücke für Privat- und Objektkunden – vom Konzept bis zur fertigungsreifen Zeichnung.
+Abschnitt2Text: Entwurf einzelner Möbelstücke für Privat- und Objektkunden - vom Konzept bis zur fertigungsreifen Zeichnung.
 Abschnitt3Titel: Innenarchitektur
 Abschnitt3Text: Entwürfe für Räume und Einrichtung, abgestimmt auf Material, Funktion und vorhandene Gegebenheiten.
 
 --- ENGLISH ---
 Titel: Services
-Untertitel: Design, construction and realisation – one approach.
+Untertitel: Design, construction and realisation - one approach.
 Abschnitt1Titel: Product Design
-Abschnitt1Text: Design and construction for products and objects – across all categories. From sketch through technical drawings to a finished 3D file. Models and prototypes arranged individually, for example by 3D printing.
+Abschnitt1Text: Design and construction for products and objects - across all categories. From sketch through technical drawings to a finished 3D file. Models and prototypes arranged individually, for example by 3D printing.
 Abschnitt2Titel: Furniture Design
-Abschnitt2Text: Design of individual furniture pieces for private and business clients – from concept to a production-ready drawing.
+Abschnitt2Text: Design of individual furniture pieces for private and business clients - from concept to a production-ready drawing.
 Abschnitt3Titel: Interior Design
 Abschnitt3Text: Design concepts for rooms and interiors, matched to material, function and existing conditions.

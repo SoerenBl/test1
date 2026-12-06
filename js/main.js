@@ -482,13 +482,17 @@ function main() {
         nextSlide.classList.add('is-entering');
         nextSlide.removeAttribute('aria-hidden');
         nextSlide.querySelectorAll('a, button').forEach(function (el) { el.removeAttribute('tabindex'); });
-        // Force reflow so the translateX(100%) starting position in
-        // .is-entering is committed before .is-entered flips the
-        // transition target to translateX(0) — without this the browser
-        // can coalesce both class changes into one paint and skip the
-        // animation entirely.
-        void nextSlide.offsetWidth;
-        nextSlide.classList.add('is-entered');
+        // Same double-rAF pattern as attachPhotoReveal()'s reveal() below —
+        // a single rAF (or the previous void-offsetWidth reflow trick) isn't
+        // reliable here either: the browser can still coalesce the
+        // translateX(100%) starting paint and the transition-triggering
+        // class change into one frame and skip the animation entirely.
+        // Two rAFs guarantee the starting position actually paints first.
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            nextSlide.classList.add('is-entered');
+          });
+        });
         window.setTimeout(function () {
           setSlideA11y(prevSlide, false);
           nextSlide.classList.remove('is-entering', 'is-entered');
@@ -539,6 +543,27 @@ function main() {
       }
       startAutoplay();
     });
+
+    var prevBtn = root.querySelector('[data-carousel-prev]');
+    var nextBtn = root.querySelector('[data-carousel-next]');
+    if (prevBtn) prevBtn.addEventListener('click', function () { prev(); startAutoplay(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { next(); startAutoplay(); });
+
+    // Trackpad two-finger swipe / Magic Mouse horizontal swipe both fire as
+    // wheel events with deltaX. A lock blocks re-firing on every one of the
+    // many wheel events a single physical swipe produces, and preventDefault
+    // stops the browser's own horizontal-scroll/back-forward gesture from
+    // also triggering.
+    var wheelLocked = false;
+    root.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 30) return;
+      e.preventDefault();
+      if (wheelLocked) return;
+      wheelLocked = true;
+      if (e.deltaX > 0) next(); else prev();
+      startAutoplay();
+      window.setTimeout(function () { wheelLocked = false; }, 600);
+    }, { passive: false });
 
     startAutoplay();
   })();
