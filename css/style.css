@@ -809,10 +809,18 @@ body.is-menu-open .project-hero__overlay {
   z-index: 3;
   pointer-events: auto;
   transform: translateX(100%);
-  transition: transform 0.7s cubic-bezier(.4,0,.2,1);
+  /* No transition here on purpose: this is the slide's starting position,
+     snapped into place instantly (the base .slide rule above only
+     transitions opacity, not transform, so nothing animates this jump).
+     The double-rAF in main.js lets that snap actually paint before
+     .is-entered is added below, which is the rule that both changes the
+     target (back to 0) AND introduces the transform transition -- so the
+     animation only ever runs once, 100% -> 0%, instead of also animating
+     the initial 0 -> 100% jump and immediately reversing mid-flight. */
 }
 .hero-carousel .hero-tile.hero-carousel__slide.is-entering.is-entered {
   transform: translateX(0);
+  transition: transform 0.7s cubic-bezier(.4,0,.2,1);
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-carousel .hero-tile.hero-carousel__slide.is-entering {
@@ -821,7 +829,7 @@ body.is-menu-open .project-hero__overlay {
   }
 }
 .hero-tile > picture { position: absolute; inset: 0; display: block; }
-.hero-tile > picture > img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.hero-tile > picture > img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
 .hero-carousel__dots {
   position: absolute;
   left: 0; right: 0;
@@ -843,6 +851,38 @@ body.is-menu-open .project-hero__overlay {
 .hero-carousel__dot.is-active { background: #fff; transform: scale(1.2); }
 .hero-carousel__dot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .hero-carousel:focus-visible { outline: none; }
+
+/* Invisible prev/next click zones along the carousel's edges. The active
+   slide's own content (title/lede/CTA) sits on top of these at the same
+   z-index range -- pointer-events:none on the content block (with
+   pointer-events:auto restored on its actual links) lets clicks pass
+   through empty space straight to the zone underneath, instead of having
+   to carve the zones' height down to "wherever the text block ends",
+   which would drift out of sync with it at every viewport size. */
+.hero-carousel__arrow {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 12%;
+  min-width: 44px;
+  z-index: 3;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.hero-carousel__arrow--prev { left: 0; }
+.hero-carousel__arrow--next { right: 0; }
+.hero-carousel__arrow:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.hero-carousel .hero-tile__content { pointer-events: none; }
+.hero-carousel .hero-tile__content a { pointer-events: auto; }
+
+@media (max-width: 760px) {
+  /* Dots sit just above the CTA buttons at this width -- extra bottom
+     padding on the content block (on top of .hero-tile__content's own
+     clamp()) clears the dots row instead of crowding it. */
+  .hero-carousel .hero-tile__content { padding-bottom: calc(clamp(24px, 5vw, 56px) + 32px); }
+}
 
 /* ---------- Sections ---------- */
 
