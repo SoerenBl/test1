@@ -444,7 +444,7 @@ function main() {
     var dots = Array.prototype.slice.call(root.querySelectorAll('.hero-carousel__dot'));
     if (slides.length < 2) return;
     var current = 0;
-    var AUTOPLAY_MS = 5500;
+    var AUTOPLAY_MS = 10000;
     var TRANSITION_MS = 700;
     var timer = null;
     var reduceMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -470,16 +470,26 @@ function main() {
       });
     }
 
-    function goTo(index) {
+    function goTo(index, direction) {
       if (index === current) return;
       var prevSlide = slides[current];
       var nextSlide = slides[index];
+      // A direct dot-jump doesn't say which way it's "going" -- picked here
+      // by whichever way round the slide list is shorter, same as a reader
+      // would expect (jumping from slide 1 to slide 4 feels like going
+      // forward, not three steps back).
+      if (!direction) {
+        var forwardDist = (index - current + slides.length) % slides.length;
+        var backwardDist = (current - index + slides.length) % slides.length;
+        direction = forwardDist <= backwardDist ? 'next' : 'prev';
+      }
 
       if (reduceMotionMq.matches) {
         setSlideA11y(prevSlide, false);
         setSlideA11y(nextSlide, true);
       } else {
         nextSlide.classList.add('is-entering');
+        nextSlide.classList.toggle('is-entering--reverse', direction === 'prev');
         nextSlide.removeAttribute('aria-hidden');
         nextSlide.querySelectorAll('a, button').forEach(function (el) { el.removeAttribute('tabindex'); });
         // Same double-rAF pattern as attachPhotoReveal()'s reveal() below —
@@ -495,7 +505,7 @@ function main() {
         });
         window.setTimeout(function () {
           setSlideA11y(prevSlide, false);
-          nextSlide.classList.remove('is-entering', 'is-entered');
+          nextSlide.classList.remove('is-entering', 'is-entering--reverse', 'is-entered');
           setSlideA11y(nextSlide, true);
         }, TRANSITION_MS);
       }
@@ -503,8 +513,8 @@ function main() {
       current = index;
     }
 
-    function next() { goTo((current + 1) % slides.length); }
-    function prev() { goTo((current - 1 + slides.length) % slides.length); }
+    function next() { goTo((current + 1) % slides.length, 'next'); }
+    function prev() { goTo((current - 1 + slides.length) % slides.length, 'prev'); }
 
     function startAutoplay() {
       stopAutoplay();
